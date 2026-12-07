@@ -23,13 +23,34 @@ def ffmpeg(
         file_name: str,
         source: str = "./frames", destination: str = "./",
         fps: int = 30, verbose: bool = False,
-        log=8, vcodec='libx264', pix_fmt='yuv420p'
+        log=8, vcodec='libx264', pix_fmt='yuv420p',
+        ffmpeg_path = None
     ) -> None:
+    """
+    take a folder of images and use ffmpeg to turn those into a video
+
+    Args:
+        file_name (str): name of the video file, probably will only work with .mp4, if no extension uses mp4.
+        source (str, optional): the folder filled with images. Defaults to "./frames".
+        destination (str, optional): where to put the video. Defaults to "./".
+        fps (int, optional): frames per second of video. Defaults to 30.
+        verbose (bool, optional): passed to ffmpeg. Defaults to False.
+        log (int, optional): passed to ffmpeg. Defaults to 8.
+        vcodec (str, optional): passed to ffmpeg. Defaults to 'libx264'.
+        pix_fmt (str, optional): pass to ffmpeg. Defaults to 'yuv420p'.
+        ffmpeg_path (_type_, optional): pass to ffmpeg. Defaults to None.
+
+    Raises:
+        EnvironmentError: stop if the ffmpeg_path or rcParams['animation.ffmpeg_path'] doesn't work.
+    """
     file_path: str = abspath(destination) + '/' + file_name
     if not file_path.endswith('.mp4'): file_path += ".mp4"
     if verbose: print(purple("FFMPeg running..."))
-    cmd = rcParams["animation.ffmpeg_path"]
-    system(f"{cmd} -loglevel {log} -framerate {fps} -pattern_type glob -i '{source+'/*.png'}' -c:v {vcodec} -pix_fmt {pix_fmt} -y {file_path}")
+    cmd = rcParams["animation.ffmpeg_path"] if not ffmpeg_path else ffmpeg_path
+    exit_status = system(
+        f"{cmd} -loglevel {log} -framerate {fps} -pattern_type glob -i '{source+'/*.png'}' -c:v {vcodec} -pix_fmt {pix_fmt} -y {file_path}"
+    )
+    if exit_status != 0: raise EnvironmentError(f"{cmd} probably doesn't exist, ")
 
 def func_video(
         video_name: str, fig: Figure, updater: Callable, N: int,
