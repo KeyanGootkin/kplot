@@ -8,8 +8,8 @@ from kplot.axes import subplots
 from kplot.cmaps import Norm, Cmap, parse_color, default_cmap
 
 from kbasic.typing import Number, Array
-from numpy import asarray, hstack, column_stack, newaxis, concatenate, hypot, diff,\
-                nanmin, nanmax, ndarray, log10
+from numpy import array, asarray, hstack, column_stack, newaxis, concatenate, hypot, diff,\
+                nanmin, nanmax, ndarray, log10, where
 from matplotlib.figure import Figure
 from matplotlib.axes import Axes
 from matplotlib.collections import LineCollection
@@ -45,6 +45,7 @@ def line2segments(
     # concate along new axis
     segments: ndarray = concatenate((coord_start, coord_mid, coord_end), axis=1)
     return segments
+
 def periodic_lines(
         x: Array, y: Array,
         domain: Array,
@@ -68,6 +69,31 @@ def periodic_lines(
         j+=k
         k=j+1
     return (xs, ys) if alpha is None else (xs, ys, alpha_segments)
+
+def periodic_points(
+    x: Array, y: Array,
+    domain: Array,
+    ) -> Array:
+    """
+    coerce x and y so that all values are within the domain.
+    Useful for shifting periodic bounds.
+    """
+    assert len(x)==len(y)
+    x, y = array(x), array(y)
+    (xlow, xhigh), (ylow, yhigh) = domain
+    x_result = where(x > xlow, x, xhigh-xlow+x)
+    x_result = where(x_result < xhigh, x_result, xlow+x_result%xhigh)
+    y_result = where(y > ylow, y, yhigh-ylow+y)
+    y_result = where(y_result < yhigh, y_result, ylow+y_result%yhigh)
+    while not all([all(x_result>xlow), all(x_result<xhigh), ]):
+        x_result, y_result = periodic_points(x_result, y_result, domain)
+    return x_result, y_result
+
+def shift_periodic_points(x, y, shift, domain):
+    Ly, Lx = domain[0][1]-domain[0][0], domain[1][1]-domain[1][0]
+    assert abs(shift[0])<Lx and abs(shift[1])<Ly
+    return periodic_points(x+shift[0], y+shift[1], domain)
+
 def plot(
         x: Array, y: Array,
         color='black',

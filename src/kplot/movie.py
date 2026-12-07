@@ -6,12 +6,14 @@ from kplot.image import show
 from kbasic.strings import purple
 from kbasic.bar import verbose_bar
 from kbasic.parsing import ensure_path
+from kbasic.environment import isAnvil
 from os import system
+from os.path import abspath
 from glob import glob
 from typing import Callable
 from functools import wraps
 from numpy import ndarray, array
-from matplotlib.pyplot import subplots
+from matplotlib.pyplot import subplots, rcParams
 from matplotlib.figure import Figure
 
 # !==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==
@@ -23,10 +25,12 @@ def ffmpeg(
         fps: int = 30, verbose: bool = False,
         log=8, vcodec='libx264', pix_fmt='yuv420p'
     ) -> None:
-    file_path: str = destination + '/' + file_name
+    file_path: str = abspath(destination) + '/' + file_name
     if not file_path.endswith('.mp4'): file_path += ".mp4"
     if verbose: print(purple("FFMPeg running..."))
-    system(f"ffmpeg -loglevel {log} -framerate {fps} -pattern_type glob -i '{source+'/*.png'}' -c:v {vcodec} -pix_fmt {pix_fmt} -y {file_path}")
+    cmd = rcParams["animation.ffmpeg_path"]
+    system(f"{cmd} -loglevel {log} -framerate {fps} -pattern_type glob -i '{source+'/*.png'}' -c:v {vcodec} -pix_fmt {pix_fmt} -y {file_path}")
+
 def func_video(
         video_name: str, fig: Figure, updater: Callable, N: int,
         frames: str = f"./.temp", destination: str = "./",
@@ -54,6 +58,7 @@ def func_video(
         fps=fps, vcodec=vcodec, pix_fmt=pix_fmt
     )
     if not leave_frames: system(f'rm -r {frames}')
+
 def line_video(
     xs, ys,
     fname,
@@ -68,6 +73,7 @@ def line_video(
     def update(f: int):
         line.set_data(xs[f], ys[f])
     func_video(fname, fig, update, len(xs), fps=fps, dpi=dpi, destination=destination)
+
 def lines_video(
         data,
         fname,
@@ -85,6 +91,7 @@ def lines_video(
         for (x, y), line in zip(data, lines):
             line.set_data(x[i], y[i])
     func_video(fname, fig, update, min([len(data[i][0]) for i in range(len(data))]), fps=fps, dpi=dpi, destination=destination, frames=frames)
+
 def show_video(
     frames: ndarray,
     fname: str,
@@ -112,6 +119,7 @@ def line_video_function(func: Callable):
         xs, ys = func(*args, **kwargs)
         line_video(xs, ys, save, ax=ax)
     return line_video_wrapper
+
 def show_video_function(func: Callable):
     @wraps(func)
     def simple_video_wrapper(*args, save="default.gif", norm='linear', **kwargs):

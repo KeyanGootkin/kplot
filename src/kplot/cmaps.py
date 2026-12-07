@@ -13,6 +13,7 @@ from matplotlib.colors import Colormap, LinearSegmentedColormap, ListedColormap,
         TABLEAU_COLORS
 from matplotlib.axes import Axes
 from mpl_toolkits.axes_grid1 import make_axes_locatable
+from mpl_toolkits.axes_grid1.axes_divider import AxesDivider
 from numpy import uint8, zeros, ndarray, inf, nanmin, nanmax, nanquantile, nanmean, \
         nanstd, absolute, log10, ones, linspace
 from numpy.typing import NDArray
@@ -58,6 +59,7 @@ for i in range(100): colors_list[156+i] = grey2black(i/150)
 manoaskies_beauty = ListedColormap(colors_list)
 default_cmap = cm.plasma
 
+
 # !==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==
 # >-|===|>                            Functions                            <|===|-<
 # !==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==
@@ -65,7 +67,9 @@ def colorbar(
     z: Optional[Array] = None,
     cmap: Cmap = default_cmap,
     norm: Norm | str = 'linear',
+    divider: Optional[AxesDivider] = None,
     ax: Optional[Axes] = None,
+    cax: Optional[Axes] = None,
     location: str = 'right',
     size: str | Number = '7%',
     pad: float = 0.05,
@@ -75,8 +79,8 @@ def colorbar(
     """docstring"""
     n = auto_norm(norm, z)
     ax = ax if ax else gca()
-    divider = make_axes_locatable(ax)
-    cax = divider.append_axes(location, size=size, pad=pad)
+    divider = make_axes_locatable(ax) if divider is None else divider
+    cax = divider.append_axes(location, size=size, pad=pad) if not cax else cax
     ax.get_figure().colorbar(
         ScalarMappable(norm=n, cmap=cmap),
         cax=cax, ax=ax, ticks=ticks, label=units,
@@ -175,6 +179,7 @@ def auto_norm(
             vcenter = center if not center is None else 0 if absolute(mu)-sig > 0 else mu
             return TwoSlopeNorm(vmin=low, vcenter=vcenter, vmax=high)
         case _: return Normalize(vmin=low, vmax=high)
+
 def align_algorithm(x: list|ndarray, mode: str):
     match mode:
         case 'mid'|'m'|'center'|'c':
@@ -185,13 +190,14 @@ def align_algorithm(x: list|ndarray, mode: str):
             return x[:-1]
         case 'right'|'r':
             return x[1:]
+
 def lch_cmap(
     luminosity: float|Iterable[float] = (0, 1),
     chroma: float|Iterable[float] = (0, 0.4),
     hue: float|Iterable[float] = (-100, 100),
     bad = None, under = None, over = None,
     N = 256
-) -> ListedColormap:
+    ) -> ListedColormap:
     ls = ones(N) * luminosity if type(luminosity) in Number.types else linspace(*luminosity, N)
     cs = ones(N) * chroma if type(chroma) in Number.types else linspace(*chroma, N)
     hs = ones(N) * hue if type(hue) in Number.types else linspace(*hue, N) % 360
@@ -203,13 +209,14 @@ def lch_cmap(
         under = colors_list[0] if under is None else under,
         over = colors_list[-1] if over is None else over
     )
+
 def lch_cmap_diverging(
     luminosity: Iterable[float] = (1, 0, 1),
     chroma: Iterable[float] = (0.4, 0, 0.4),
     hue: Iterable[float] = (-100, 100),
     bad = None, under = None, over = None,
     N = 256
-) -> ListedColormap:
+    ) -> ListedColormap:
     ls = ones(N)
     ls[:N//2] = linspace(*luminosity[:2], N//2)
     ls[N//2:] = linspace(*luminosity[1:], N//2)

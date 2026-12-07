@@ -52,7 +52,8 @@ def access_subplots(
         case Figure(), Axes():
             axes = [axes]
         case Figure(), list()|np.ndarray():
-            return fig, axes  
+            pass
+        case _: raise TypeError()
     return fig, axes
 
 # !==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==
