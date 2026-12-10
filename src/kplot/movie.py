@@ -54,7 +54,7 @@ def ffmpeg(
 
 def func_video(
         video_name: str, fig: Figure, updater: Callable, N: int,
-        frames: str = f"./.temp", destination: str = "./",
+        frames: str = "./.temp", destination: str = "./",
         dpi: int = 100, fps: int = 30, verbose=True,
         vcodec='libx264', pix_fmt='yuv420p',
         leave_frames=False,

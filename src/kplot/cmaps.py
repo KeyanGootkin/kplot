@@ -4,6 +4,7 @@
 from abc import ABC
 from collections.abc import Iterable
 from typing import Optional
+import PIL
 from kbasic.typing import Number, Array
 from matplotlib.pyplot import cm, gca
 from matplotlib.cm import ScalarMappable
@@ -36,6 +37,8 @@ class Cmap(ABC):
     @classmethod
     def __subclasshook__(cls, sub):
         return sub in cls.types
+
+
 # !==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==
 # >-|===|>                           Definitions                           <|===|-<
 # !==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==
@@ -58,6 +61,7 @@ for i in range(28): colors_list[128+i] = pink2grey(i/28)
 for i in range(100): colors_list[156+i] = grey2black(i/150)
 manoaskies_beauty = ListedColormap(colors_list)
 default_cmap = cm.plasma
+BWImage = lambda x: PIL.Image.open(x).convert('L')
 
 
 # !==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==
@@ -233,6 +237,7 @@ def lch_cmap_diverging(
         over = colors_list[-1] if over is None else over
     )
 
+
 # !==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==
 # >-|===|>                             Classes                             <|===|-<
 # !==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==!==
@@ -240,17 +245,20 @@ class LCH:
     def __init__(self, lightness: float, chroma: float, hue: float, alpha: float = 1) -> None:
         assert all(m:=[0<=lightness<=1, 0.<=chroma<=0.4, 0<=hue<360, 0<=alpha<=1]), \
             f"invalid value given in {lightness, chroma, hue, alpha}"
-        self.lightness = lightness 
-        self.chroma = chroma 
-        self.hue = hue 
-        self.alpha = alpha 
-    @property 
-    def rgb(self) -> tuple[float]: 
+        self.lightness = lightness
+        self.chroma = chroma
+        self.hue = hue
+        self.alpha = alpha
+
+    @property
+    def rgb(self) -> tuple[float]:
         cobj = ColorOKLCH(self.lightness, self.chroma, self.hue).convert_oklch_to_srgb()
         return (uint8(cobj.red)/256, uint8(cobj.green)/256, uint8(cobj.blue)/256)
-    @property 
+
+    @property
     def rgba(self) -> tuple[float]:
         return tuple([*self.rgb, self.alpha])
+
     @property
     def ansi(self) -> str:
         return ColorOKLCH(self.lightness, self.chroma, self.hue).generate_ansi_code()

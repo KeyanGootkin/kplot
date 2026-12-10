@@ -80,23 +80,23 @@ def show(
     # prep data
     assert (ndims:=len(image.shape))==2, f"show was given an image with {ndims} dimensions, please provide a 2d array"
     # check axes
-    if x is None: 
+    if x is None:
         x, y = mgrid[:image.shape[0], :image.shape[1]]
-    else: 
+    else:
         x, y = asarray(x), asarray(y)
         assert (len(x), len(y)) == image.shape, f"Given x of shape {len(x)} and y of shape {len(y)} but image is of shape {image.shape}"
     # prep figure
     if ax is None: (fig, ax) = subplots(figsize=figsize)
     fig = ax.get_figure()
     # see if we want a frame
-    if not axis: 
+    if not axis:
         ax.axis('off')
         ax.set_position([0, 0, 1, 1])
         colorbar = False
     # plot data
     img = ax.pcolormesh(x, y, image, cmap=cmap, **kwargs)
     # colorbar
-    if colorbar: 
+    if colorbar:
         divider = make_axes_locatable(ax)
         colorbar_location = colorbar_style.pop("location")\
                             if "location" in colorbar_style.keys()\
